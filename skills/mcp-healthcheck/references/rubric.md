@@ -105,7 +105,7 @@ For `ok`, apply these in order; the first rule that matches decides:
 
 ## 8. AI output format
 
-Return a single JSON object, before the text report. Use exactly these keys:
+Return a single JSON object, **complete**, in every report (also when there is only one server). Use exactly these keys and fill every field for every tool in the probe's `tools` list; do not summarise it into a list of names. Verdict and suggestion values are always the English terms from sections 6 and 7, whatever language the report text is in:
 
 ```json
 {
@@ -151,6 +151,8 @@ Return a single JSON object, before the text report. Use exactly these keys:
 **For the user (who uses it):** direct and practical. Say what to do: keep, restrict, or remove, and which tools to allow, ask about, or block. No unnecessary jargon.
 
 **For the author (who builds the server):** technical and specific. Say what to fix: annotations, description, schema, TLS, auth, CORS. This section always appears, and it gets emphasis when the request sounds like it comes from the author or when the target is `localhost`.
+
+**Never call a server "safe"** (nor "seguro" or the equivalent in any language): the audit only sees the probe output and the descriptions. Write instead what the audit did and did not find, and what it does not cover.
 
 In either case, do not state certainty where there is a heuristic. Use "seems", "based on the description", or "assumption" when appropriate.
 
