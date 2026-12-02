@@ -120,6 +120,7 @@ The names follow the format `mcp__<server>__<tool>`. The block has one line warn
 - `./.mcp.json`
 - `~/.claude.json` (`mcpServers` and `projects[cwd].mcpServers`)
 - `claude_desktop_config.json` (Win `%APPDATA%\Claude`, mac `~/Library/Application Support/Claude`, Linux `~/.config/Claude`)
+- Plugin servers, named `plugin:<plugin>:<server>`: the `.mcp.json` of each plugin in `~/.claude/plugins/installed_plugins.json` and of each account-synced plugin in `~/.claude/plugins/synced/<id>/<id>`. The `marketplaces` folder is not scanned (those plugins are available, not installed).
 
 A missing file is ignored.
 

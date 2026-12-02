@@ -175,6 +175,7 @@ Generate a block to paste into `settings.json`. Mapping:
 Names use the format `mcp__<server>__<tool>`.
 
 - For a server that came from a configuration file, use the server name exactly as it appears there.
+- For a plugin server (probe `name` starts with `plugin:`, for example `plugin:cloudflare:cloudflare`), Claude Code replaces each `:` with `_`: `mcp__plugin_cloudflare_cloudflare__<tool>`.
 - For a server audited only through `--url`, the probe's `name` is just its hostname and is **not** the name Claude Code will use. Write the placeholder `<server-name>` in every rule (for example `mcp__<server-name>__search_docs`) and tell the user to replace it with the name under which they register that server. Never invent a name from the hostname.
 
 Template:

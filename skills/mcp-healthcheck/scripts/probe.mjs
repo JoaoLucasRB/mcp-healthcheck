@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import https from 'node:https';
-import { readFileSync, realpathSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -782,7 +782,37 @@ function samePath(a, b, platform) {
   return norm(a) === norm(b);
 }
 
-// Looks up configs: ./.mcp.json, ~/.claude.json (global and projects[cwd]) and claude_desktop_config.json.
+// Servers declared by Claude Code plugins: installed ones (installed_plugins.json) and account-synced ones
+// (plugins/synced/<id>/<id>). Named plugin:<plugin>:<server>, like Claude Code does.
+// shortcut: only .mcp.json and an inline manifest mcpServers object are read, not a manifest pointing at another file.
+function pluginEntries(home, warnings) {
+  const base = path.join(home, '.claude', 'plugins');
+  const dirs = new Map(); // dir -> fallback plugin name
+  const inst = readJson(path.join(base, 'installed_plugins.json'), '~/.claude/plugins/installed_plugins.json', warnings);
+  if (isObj(inst?.plugins)) {
+    for (const [key, list] of Object.entries(inst.plugins)) {
+      for (const i of [].concat(list)) if (typeof i?.installPath === 'string') dirs.set(i.installPath, key.split('@')[0]);
+    }
+  }
+  const synced = path.join(base, 'synced');
+  const subdirs = d => { try { return readdirSync(d, { withFileTypes: true }).filter(e => e.isDirectory() && !e.name.startsWith('.')).map(e => e.name); } catch { return []; } };
+  for (const a of subdirs(synced)) for (const b of subdirs(path.join(synced, a))) dirs.set(path.join(synced, a, b), b);
+  const out = [];
+  for (const [dir, fallback] of dirs) {
+    const quiet = [];
+    const manifest = readJson(path.join(dir, '.claude-plugin', 'plugin.json'), '', quiet) ?? readJson(path.join(dir, 'plugin.json'), '', quiet);
+    const plugin = typeof manifest?.name === 'string' ? manifest.name : fallback;
+    const mcp = readJson(path.join(dir, '.mcp.json'), `plugin ${plugin}: .mcp.json`, warnings);
+    const map = mcp?.mcpServers ?? mcp ?? (isObj(manifest?.mcpServers) ? manifest.mcpServers : null);
+    const expand = s => s.replaceAll('${CLAUDE_PLUGIN_ROOT}', dir);
+    for (const e of entriesFromMap(map, `plugin ${plugin}`, warnings)) {
+      out.push({ ...e, name: `plugin:${plugin}:${e.name}`, ...(e.command ? { command: expand(e.command), args: e.args.map(expand) } : {}) });
+    }
+  }
+  return out;
+}
+
+// Looks up configs: ./.mcp.json, ~/.claude.json (global and projects[cwd]), claude_desktop_config.json and plugins.
 export function discoverServers({ cwd = process.cwd(), home = os.homedir(), platform = process.platform, env = process.env } = {}) {
   const warnings = [];
   const entries = [];
@@ -800,6 +830,7 @@ export function discoverServers({ cwd = process.cwd(), home = os.homedir(), plat
   else desk = path.join(home, '.config', 'Claude', 'claude_desktop_config.json');
   const deskCfg = readJson(desk, desk, warnings);
   entries.push(...entriesFromMap(deskCfg?.mcpServers, desk, warnings));
+  entries.push(...pluginEntries(home, warnings));
   return { entries, warnings };
 }
 
