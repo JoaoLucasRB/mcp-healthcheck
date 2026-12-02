@@ -3,7 +3,7 @@
 > Date: 2026-12-01. Once approved, this document goes to `docs/superpowers/specs/2026-12-01-mcp-healthcheck-design.md` in the repository.
 
 ## 1. Intent and rationale
-A public skill, installable with `npx skills add <username>/mcp-healthcheck` and listed on skills.sh, that audits the **security and quality** of a person's MCPs and delivers a **complete and actionable report**.
+A public skill, installable with `npx skills add JoaoLucasRB/mcp-healthcheck` and listed on skills.sh, that audits the **security and quality** of a person's MCPs and delivers a **complete and actionable report**.
 
 - **Audiences:** mainly **people who use** MCPs (they decide whether to keep a server and which tools to allow). Also **people who build** an MCP and want to validate whether it is good.
 - **Core argument:** **privacy and security.** Nothing leaves the user's machine beyond the contact with the audited servers. There is no telemetry and no third-party API.

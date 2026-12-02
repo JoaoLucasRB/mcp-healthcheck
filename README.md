@@ -17,7 +17,7 @@ Findings are sorted by severity. Each one shows what you should do and, when app
 ## Installation
 
 ```bash
-npx skills add <username>/mcp-healthcheck
+npx skills add JoaoLucasRB/mcp-healthcheck
 ```
 
 Requires Node 18 or later. There is no `npm install`: the script has no dependencies.
